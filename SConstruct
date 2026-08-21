@@ -89,7 +89,10 @@ elif "android" in platform:
         env.Append(CCFLAGS=["-march=armv7-a", "-mfloat-abi=softfp", "-mfpu=neon"])
 
     env.Append(
-        LINKFLAGS=["-static-libstdc++"],
+        # 16 KB page size alignment. Android 15+ devices may use 16 KB pages and
+        # Google Play rejects uploads whose native libs are only 4 KB aligned.
+        # NDK r27+ links 16 KB by default; this CI pins r23, so pass it explicitly.
+        LINKFLAGS=["-static-libstdc++", "-Wl,-z,max-page-size=16384"],
         CPPFLAGS=["-Iffmpeg/bin", "-Iffmpeg/bin/include"],
         LIBPATH=["ffmpeg/bin/lib", "ffmpeg/bin/lib64"],
         LIBS=LIBS_COMMON,
